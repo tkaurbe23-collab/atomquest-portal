@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AtomQuest — Goal Setting & Tracking Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161820;
+    --surface2: #1e2130;
+    --border: #2a2d3e;
+    --accent: #6c8ef5;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 30% 20%, #1a1f3c 0%, var(--bg) 60%);
+  }
+  .login-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 48px; width: 420px; text-align: center;
+    box-shadow: 0 0 80px rgba(108,142,245,0.08);
+  }
+  .logo { font-size: 28px; font-weight: 700; letter-spacing: -1px; margin-bottom: 6px; }
+  .logo span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 36px; }
+  .role-cards { display: grid; gap: 12px; margin-bottom: 28px; }
+  .role-card {
+    background: var(--surface2); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; cursor: pointer; text-align: left; transition: all .2s;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .role-card:hover, .role-card.selected { border-color: var(--accent); background: rgba(108,142,245,0.08); }
+  .role-icon { font-size: 24px; }
+  .role-info strong { display: block; font-size: 15px; font-weight: 600; }
+  .role-info small { color: var(--muted); font-size: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; justify-content: center; font-size: 15px; }
+  .btn-primary:hover { background: #5a7de8; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .btn-success { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+  /* APP SHELL */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 24px; }
+  .header-logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+  .header-logo span { color: var(--accent); }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    padding: 7px 14px; border-radius: 8px; border: none; background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  nav button:hover { color: var(--text); background: var(--surface2); }
+  nav button.active { color: var(--accent); background: rgba(108,142,245,0.12); }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .role-badge {
+    padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: rgba(108,142,245,0.15); color: var(--accent); border: 1px solid rgba(108,142,245,0.3);
+  }
+  main { flex: 1; padding: 32px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  /* CARDS & PANELS */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; margin-bottom: 20px;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .card-title { font-size: 16px; font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* STATS */
+  .stat-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 32px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+
+  /* FORMS */
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 7px; }
+  input, select, textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif;
+    transition: border-color .2s; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(42,45,62,0.5); font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-pending { background: rgba(251,191,36,0.15); color: var(--yellow); }
+  .badge-approved { background: rgba(52,211,153,0.15); color: var(--green); }
+  .badge-rejected { background: rgba(248,113,113,0.15); color: var(--red); }
+  .badge-draft { background: rgba(100,116,139,0.2); color: var(--muted); }
+  .badge-on-track { background: rgba(52,211,153,0.15); color: var(--green); }
+  .badge-not-started { background: rgba(100,116,139,0.2); color: var(--muted); }
+  .badge-completed { background: rgba(108,142,245,0.15); color: var(--accent); }
+
+  /* PROGRESS BAR */
+  .progress-bar { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width .5s; }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.yellow { background: var(--yellow); }
+
+  /* ALERTS */
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+  .alert-error { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+  .alert-success { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--green); }
+  .alert-info { background: rgba(108,142,245,0.1); border: 1px solid rgba(108,142,245,0.3); color: var(--accent); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; width: 600px; max-width: 90vw; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+  /* GOAL ITEM */
+  .goal-item {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 12px;
+  }
+  .goal-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .goal-item-title { font-weight: 600; font-size: 15px; }
+  .goal-item-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .meta-tag { background: var(--border); color: var(--muted); padding: 2px 10px; border-radius: 20px; font-size: 11px; }
+  .goal-actions { display: flex; gap: 8px; }
+
+  /* TIMELINE */
+  .timeline { border-left: 2px solid var(--border); padding-left: 20px; }
+  .timeline-item { position: relative; margin-bottom: 20px; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -25px; top: 5px;
+    width: 10px; height: 10px; border-radius: 50%; background: var(--border); border: 2px solid var(--bg);
+  }
+  .timeline-item.active::before { background: var(--accent); }
+  .timeline-item.done::before { background: var(--green); }
+  .timeline-date { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .timeline-label { font-size: 14px; font-weight: 500; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 10px; margin-bottom: 24px; }
+  .tab { flex: 1; padding: 8px; border-radius: 7px; border: none; background: none; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+  /* WEIGHTAGE TOTAL */
+  .weightage-meter { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+  .weightage-meter-bar { margin-top: 8px; }
+  .section-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .empty-state { text-align: center; padding: 48px; color: var(--muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* CHECKIN CARD */
+  .checkin-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+
+  /* AUDIT */
+  .audit-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .audit-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+  .audit-content { flex: 1; }
+  .audit-time { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* HIDE/SHOW UTILITIES */
+  .hidden { display: none !important; }
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 20px; font-size: 14px; font-weight: 500;
+    z-index: 9999; transition: opacity .3s; opacity: 0; pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .form-row { grid-template-columns: 1fr; }
+    main { padding: 16px; }
+    header { padding: 0 16px; }
+    nav button { padding: 6px 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo">Atom<span>Quest</span></div>
+    <div class="subtitle">Goal Setting & Tracking Portal · Hackathon 1.0</div>
+    <div class="role-cards">
+      <div class="role-card selected" onclick="selectRole('employee', this)">
+        <div class="role-icon">👤</div>
+        <div class="role-info">
+          <strong>Employee</strong>
+          <small>Create goals, log achievements, track progress</small>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole('manager', this)">
+        <div class="role-icon">👔</div>
+        <div class="role-info">
+          <strong>Manager (L1)</strong>
+          <small>Review & approve goals, conduct check-ins</small>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole('admin', this)">
+        <div class="role-icon">🛡️</div>
+        <div class="role-info">
+          <strong>Admin / HR</strong>
+          <small>Configure cycles, manage org, audit logs</small>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="login()">Continue →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <div class="header-logo">Atom<span>Quest</span></div>
+      <nav id="main-nav"></nav>
+    </div>
+    <div class="header-right">
+      <span id="role-display" class="role-badge"></span>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  <main id="main-content"></main>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ADD GOAL MODAL -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title-text">Add New Goal</div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+let currentRole = 'employee';
+let editingGoalIndex = null;
+
+const STATE = {
+  goals: [
+    { id: 1, employeeId: 'emp1', employeeName: 'Priya Sharma', thrustArea: 'Revenue Growth', title: 'Increase Monthly Sales Revenue', description: 'Achieve 15% growth in monthly sales revenue through new client acquisition and upselling.', uom: 'min', target: 100, weightage: 30, status: 'approved', q1: { actual: 85, status: 'On Track', managerComment: 'Good progress, keep it up!' }, q2: null, q3: null, q4: null },
+    { id: 2, employeeId: 'emp1', employeeName: 'Priya Sharma', thrustArea: 'Customer Success', title: 'Improve Customer Satisfaction Score', description: 'Achieve CSAT score of 90% or above across all interactions.', uom: 'min', target: 90, weightage: 25, status: 'approved', q1: { actual: 88, status: 'On Track', managerComment: '' }, q2: null, q3: null, q4: null },
+    { id: 3, employeeId: 'emp1', employeeName: 'Priya Sharma', thrustArea: 'Operational Efficiency', title: 'Reduce Process TAT', description: 'Reduce average turnaround time for customer queries from 48hrs to 24hrs.', uom: 'max', target: 24, weightage: 20, status: 'pending', q1: null, q2: null, q3: null, q4: null },
+    { id: 4, employeeId: 'emp1', employeeName: 'Priya Sharma', thrustArea: 'Safety & Compliance', title: 'Zero Safety Incidents', description: 'Maintain zero workplace safety incidents throughout the year.', uom: 'zero', target: 0, weightage: 15, status: 'approved', q1: { actual: 0, status: 'Completed', managerComment: 'Excellent!' }, q2: null, q3: null, q4: null },
+    { id: 5, employeeId: 'emp1', employeeName: 'Priya Sharma', thrustArea: 'People Development', title: 'Complete Leadership Training', description: 'Complete 40 hours of leadership and management certification program.', uom: 'timeline', target: '2025-12-31', weightage: 10, status: 'draft', q1: null, q2: null, q3: null, q4: null },
+    { id: 6, employeeId: 'emp2', employeeName: 'Rahul Verma', thrustArea: 'Revenue Growth', title: 'New Account Acquisitions', description: 'Acquire 20 new enterprise accounts in FY2025.', uom: 'min', target: 20, weightage: 40, status: 'pending', q1: null, q2: null, q3: null, q4: null },
+    { id: 7, employeeId: 'emp2', employeeName: 'Rahul Verma', thrustArea: 'Team Development', title: 'Team Training Completion Rate', description: 'Ensure 100% of team members complete mandatory training modules.', uom: 'min', target: 100, weightage: 30, status: 'pending', q1: null, q2: null, q3: null, q4: null },
+    { id: 8, employeeId: 'emp2', employeeName: 'Rahul Verma', thrustArea: 'Operational Efficiency', title: 'Process Automation', description: 'Automate 5 manual reporting processes by Q2.', uom: 'min', target: 5, weightage: 30, status: 'approved', q1: { actual: 3, status: 'On Track', managerComment: 'Good progress' }, q2: null, q3: null, q4: null },
+  ],
+  auditLog: [
+    { time: '2025-05-02 09:30', user: 'Priya Sharma', action: 'Goal submitted for approval', detail: 'Increase Monthly Sales Revenue' },
+    { time: '2025-05-03 11:15', user: 'Manager (Arjun Singh)', action: 'Goal approved', detail: 'Increase Monthly Sales Revenue' },
+    { time: '2025-07-15 10:00', user: 'Priya Sharma', action: 'Q1 achievement updated', detail: 'Sales: 85 vs Target 100' },
+    { time: '2025-07-16 14:30', user: 'Manager (Arjun Singh)', action: 'Check-in comment added', detail: 'Good progress, keep it up!' },
+  ],
+  cycle: { phase: 'Q1 Check-in', window: 'July 2025', status: 'Active' },
+  thrustAreas: ['Revenue Growth', 'Customer Success', 'Operational Efficiency', 'Safety & Compliance', 'People Development', 'Innovation', 'Team Development', 'Digital Transformation'],
+};
+
+const NAV_CONFIG = {
+  employee: [
+    { id: 'dashboard', label: '📊 Dashboard' },
+    { id: 'goals', label: '🎯 My Goals' },
+    { id: 'checkin', label: '📝 Check-in' },
+  ],
+  manager: [
+    { id: 'dashboard', label: '📊 Dashboard' },
+    { id: 'team', label: '👥 Team Goals' },
+    { id: 'approvals', label: '✅ Approvals' },
+    { id: 'checkin-mgr', label: '💬 Check-ins' },
+  ],
+  admin: [
+    { id: 'dashboard', label: '📊 Dashboard' },
+    { id: 'all-goals', label: '📋 All Goals' },
+    { id: 'reports', label: '📈 Reports' },
+    { id: 'audit', label: '🔍 Audit Log' },
+    { id: 'settings', label: '⚙️ Settings' },
+  ],
+};
+
+let currentPage = 'dashboard';
+
+// ============================================================
+// AUTH
+// ============================================================
+function selectRole(role, el) {
+  currentRole = role;
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function login() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('role-display').textContent = {
+    employee: 'Employee', manager: 'Manager (L1)', admin: 'Admin / HR'
+  }[currentRole];
+  renderNav();
+  navigate('dashboard');
+}
+
+function logout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  currentRole = 'employee';
+  document.querySelectorAll('.role-card').forEach((c, i) => {
+    c.classList.remove('selected');
+    if (i === 0) c.classList.add('selected');
+  });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function renderNav() {
+  const nav = document.getElementById('main-nav');
+  nav.innerHTML = NAV_CONFIG[currentRole].map(item =>
+    `<button onclick="navigate('${item.id}')" id="nav-${item.id}">${item.label}</button>`
+  ).join('');
+}
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('nav-' + page);
+  if (btn) btn.classList.add('active');
+  const content = document.getElementById('main-content');
+  const pages = {
+    dashboard: renderDashboard,
+    goals: renderGoals,
+    checkin: renderCheckin,
+    team: renderTeam,
+    approvals: renderApprovals,
+    'checkin-mgr': renderManagerCheckin,
+    'all-goals': renderAllGoals,
+    reports: renderReports,
+    audit: renderAudit,
+    settings: renderSettings,
+  };
+  content.innerHTML = '';
+  if (pages[page]) pages[page]();
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function toast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderColor = type === 'success' ? 'rgba(52,211,153,0.4)' : type === 'error' ? 'rgba(248,113,113,0.4)' : 'var(--border)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function getMyGoals() {
+  return STATE.goals.filter(g => g.employeeId === 'emp1');
+}
+
+function getTotalWeightage(excludeIndex = -1) {
+  return getMyGoals().reduce((s, g, i) => i === excludeIndex ? s : s + (g.weightage || 0), 0);
+}
+
+function computeScore(goal, quarter = 'q1') {
+  const q = goal[quarter];
+  if (!q || q.actual === null || q.actual === undefined) return null;
+  const { uom, target } = goal;
+  const actual = parseFloat(q.actual);
+  const tgt = parseFloat(target);
+  if (uom === 'min') return Math.min(100, Math.round((actual / tgt) * 100));
+  if (uom === 'max') return Math.min(100, Math.round((tgt / actual) * 100));
+  if (uom === 'zero') return actual === 0 ? 100 : 0;
+  if (uom === 'timeline') return actual === 'done' ? 100 : 50;
+  return 0;
+}
+
+function statusBadge(s) {
+  const map = { approved: 'badge-approved', pending: 'badge-pending', draft: 'badge-draft', rejected: 'badge-rejected', 'On Track': 'badge-on-track', 'Not Started': 'badge-not-started', 'Completed': 'badge-completed' };
+  return `<span class="badge ${map[s] || 'badge-draft'}">${s}</span>`;
+}
+
+function addAudit(user, action, detail) {
+  const now = new Date();
+  STATE.auditLog.unshift({
+    time: now.toISOString().slice(0, 16).replace('T', ' '),
+    user, action, detail
+  });
+}
+
+// ============================================================
+// PAGES — EMPLOYEE
+// ============================================================
+function renderDashboard() {
+  const el = document.getElementById('main-content');
+  const myGoals = getMyGoals();
+  const approved = myGoals.filter(g => g.status === 'approved').length;
+  const pending = myGoals.filter(g => g.status === 'pending').length;
+  const total = myGoals.length;
+  const totalW = myGoals.filter(g => g.status !== 'draft').reduce((s, g) => s + g.weightage, 0);
+  const avgScore = myGoals.map(g => computeScore(g)).filter(s => s !== null);
+  const scoreAvg = avgScore.length ? Math.round(avgScore.reduce((a, b) => a + b, 0) / avgScore.length) : 0;
+
+  if (currentRole === 'employee') {
+    el.innerHTML = `
+      <div class="section-title">Welcome back, Priya 👋</div>
+      <div class="section-sub">Goal cycle: ${STATE.cycle.phase} — ${STATE.cycle.window} · <span style="color:var(--green)">● Active</span></div>
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-label">Total Goals</div>
+          <div class="stat-value">${total}/8</div>
+          <div class="stat-sub">Maximum 8 goals allowed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Weightage</div>
+          <div class="stat-value" style="color:${totalW === 100 ? 'var(--green)' : 'var(--yellow)'}">${totalW}%</div>
+          <div class="stat-sub">${totalW === 100 ? '✓ Balanced' : 'Must equal 100%'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Q1 Avg Score</div>
+          <div class="stat-value" style="color:var(--accent)">${scoreAvg}%</div>
+          <div class="stat-sub">${approved} goals approved</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Goal Status</div></div>
+          ${myGoals.map(g => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+              <div>
+                <div style="font-size:14px;font-weight:500">${g.title}</div>
+                <div style="font-size:12px;color:var(--muted)">${g.thrustArea} · ${g.weightage}%</div>
+              </div>
+              ${statusBadge(g.status)}
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Cycle Timeline</div></div>
+          <div class="timeline">
+            <div class="timeline-item done"><div class="timeline-date">May 2025</div><div class="timeline-label">Phase 1 — Goal Setting</div></div>
+            <div class="timeline-item active"><div class="timeline-date">July 2025</div><div class="timeline-label">Q1 Check-in ← Current</div></div>
+            <div class="timeline-item"><div class="timeline-date">October 2025</div><div class="timeline-label">Q2 Check-in</div></div>
+            <div class="timeline-item"><div class="timeline-date">January 2026</div><div class="timeline-label">Q3 Check-in</div></div>
+            <div class="timeline-item"><div class="timeline-date">March 2026</div><div class="timeline-label">Q4 / Annual Review</div></div>
+          </div>
+        </div>
+      </div>`;
+  } else if (currentRole === 'manager') {
+    el.innerHTML = `
+      <div class="section-title">Manager Dashboard 👔</div>
+      <div class="section-sub">Team: Sales & Operations · ${STATE.cycle.phase} · ${STATE.cycle.window}</div>
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-label">Team Members</div><div class="stat-value">3</div><div class="stat-sub">2 goals pending approval</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Approvals</div><div class="stat-value" style="color:var(--yellow)">3</div><div class="stat-sub">Action required</div></div>
+        <div class="stat-card"><div class="stat-label">Check-ins Done</div><div class="stat-value" style="color:var(--green)">2/3</div><div class="stat-sub">66% completion</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Pending Approvals</div><button class="btn btn-secondary btn-sm" onclick="navigate('approvals')">View All</button></div>
+        ${STATE.goals.filter(g => g.status === 'pending').map(g => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <div style="font-size:14px;font-weight:500">${g.title}</div>
+              <div style="font-size:12px;color:var(--muted)">${g.employeeName} · ${g.thrustArea} · ${g.weightage}%</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-success btn-sm" onclick="approveGoal(${g.id})">Approve</button>
+              <button class="btn btn-danger btn-sm" onclick="rejectGoal(${g.id})">Return</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else {
+    const allGoals = STATE.goals;
+    el.innerHTML = `
+      <div class="section-title">Admin Dashboard 🛡️</div>
+      <div class="section-sub">Organization-wide overview · FY 2025-26</div>
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-label">Total Goals</div><div class="stat-value">${allGoals.length}</div><div class="stat-sub">Across all employees</div></div>
+        <div class="stat-card"><div class="stat-label">Approved Goals</div><div class="stat-value" style="color:var(--green)">${allGoals.filter(g=>g.status==='approved').length}</div><div class="stat-sub">${Math.round(allGoals.filter(g=>g.status==='approved').length/allGoals.length*100)}% approval rate</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Goals</div><div class="stat-value" style="color:var(--yellow)">${allGoals.filter(g=>g.status==='pending').length}</div><div class="stat-sub">Awaiting manager action</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Goal Distribution by Status</div></div>
+          ${['approved','pending','draft'].map(s => {
+            const count = allGoals.filter(g=>g.status===s).length;
+            const pct = Math.round(count/allGoals.length*100);
+            return `<div style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;text-transform:capitalize">${s}</span><span style="font-size:13px;color:var(--muted)">${count} (${pct}%)</span></div>
+              <div class="progress-bar"><div class="progress-fill ${s==='approved'?'green':s==='pending'?'yellow':''}" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Check-in Completion</div></div>
+          ${['Priya Sharma','Rahul Verma','Anjali Mehta'].map((name, i) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="font-size:14px">${name}</div>
+              ${i < 2 ? statusBadge('Completed') : statusBadge('Not Started')}
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  }
+}
+
+function renderGoals() {
+  const el = document.getElementById('main-content');
+  const myGoals = getMyGoals();
+  const totalW = myGoals.reduce((s, g) => s + g.weightage, 0);
+  const wColor = totalW === 100 ? 'var(--green)' : totalW > 100 ? 'var(--red)' : 'var(--yellow)';
+
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px">
+      <div>
+        <div class="section-title">My Goals</div>
+        <div class="section-sub">FY 2025-26 · Max 8 goals · Min 10% weightage each</div>
+      </div>
+      ${myGoals.length < 8 ? `<button class="btn btn-primary" onclick="openAddGoalModal()">+ Add Goal</button>` : '<span class="badge badge-rejected">Max 8 goals reached</span>'}
+    </div>
+    <div class="weightage-meter">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;font-weight:600">Total Weightage</span>
+        <span style="font-size:18px;font-weight:700;color:${wColor}">${totalW}%</span>
+      </div>
+      <div class="weightage-meter-bar">
+        <div class="progress-bar" style="height:8px">
+          <div class="progress-fill" style="width:${Math.min(totalW,100)}%;background:${wColor}"></div>
+        </div>
+      </div>
+      ${totalW !== 100 ? `<div style="font-size:12px;color:${wColor};margin-top:6px">⚠ Total must equal 100%. Currently ${totalW > 100 ? 'over by ' + (totalW-100) : (100-totalW) + '% remaining'}.</div>` : '<div style="font-size:12px;color:var(--green);margin-top:6px">✓ Weightage balanced</div>'}
+    </div>
+    ${myGoals.length === 0 ? `<div class="empty-state"><div class="empty-icon">🎯</div><div>No goals yet. Add your first goal!</div></div>` : ''}
+    ${myGoals.map((g, idx) => `
+      <div class="goal-item">
+        <div class="goal-item-header">
+          <div>
+            <div class="goal-item-title">${g.title}</div>
+            <div class="goal-item-meta">
+              <span class="meta-tag">📂 ${g.thrustArea}</span>
+              <span class="meta-tag">⚖️ ${g.weightage}%</span>
+              <span class="meta-tag">📏 ${g.uom.toUpperCase()}</span>
+              <span class="meta-tag">🎯 Target: ${g.target}</span>
+            </div>
+          </div>
+          <div class="goal-actions">
+            ${statusBadge(g.status)}
+            ${g.status === 'draft' || g.status === 'rejected' ? `<button class="btn btn-secondary btn-sm" onclick="openEditGoalModal(${idx})">Edit</button>` : ''}
+            ${g.status === 'draft' ? `<button class="btn btn-success btn-sm" onclick="submitGoal(${idx})">Submit</button>` : ''}
+            ${g.status === 'draft' ? `<button class="btn btn-danger btn-sm" onclick="deleteGoal(${idx})">Delete</button>` : ''}
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px">${g.description}</div>
+        ${g.q1 ? `
+          <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:13px">
+            <strong>Q1 Achievement:</strong> ${g.q1.actual} / ${g.target} &nbsp;
+            ${statusBadge(g.q1.status)} &nbsp;
+            Score: <strong style="color:var(--accent)">${computeScore(g)}%</strong>
+            ${g.q1.managerComment ? `<div style="color:var(--muted);margin-top:6px">💬 Manager: "${g.q1.managerComment}"</div>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `).join('')}`;
+}
+
+function renderCheckin() {
+  const el = document.getElementById('main-content');
+  const myGoals = getMyGoals().filter(g => g.status === 'approved');
+  el.innerHTML = `
+    <div class="section-title">Q1 Check-in</div>
+    <div class="section-sub">Log your actual achievements · Window: July 2025</div>
+    <div class="alert alert-info">ℹ️ Update your actuals for each approved goal. This will be visible to your manager.</div>
+    ${myGoals.length === 0 ? `<div class="empty-state"><div class="empty-icon">📝</div><div>No approved goals to update yet.</div></div>` : ''}
+    ${myGoals.map((g, idx) => `
+      <div class="checkin-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div>
+            <div style="font-weight:600;font-size:15px">${g.title}</div>
+            <div style="font-size:12px;color:var(--muted)">${g.thrustArea} · Target: ${g.target} (${g.uom.toUpperCase()})</div>
+          </div>
+          ${g.q1 ? `<span style="font-size:18px;font-weight:700;color:var(--accent)">${computeScore(g)}%</span>` : ''}
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Actual Achievement</label>
+            <input type="${g.uom === 'timeline' ? 'date' : 'number'}" id="actual-${g.id}" value="${g.q1?.actual || ''}" placeholder="Enter actual value">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="status-${g.id}">
+              <option ${g.q1?.status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+              <option ${g.q1?.status === 'On Track' ? 'selected' : ''}>On Track</option>
+              <option ${g.q1?.status === 'Completed' ? 'selected' : ''}>Completed</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveCheckin(${g.id})">Save Update</button>
+      </div>
+    `).join('')}`;
+}
+
+function saveCheckin(goalId) {
+  const goal = STATE.goals.find(g => g.id === goalId);
+  const actual = document.getElementById('actual-' + goalId).value;
+  const status = document.getElementById('status-' + goalId).value;
+  if (!actual) { toast('Please enter actual achievement', 'error'); return; }
+  goal.q1 = { actual: goal.uom === 'numeric' || goal.uom === 'min' || goal.uom === 'max' ? parseFloat(actual) : actual, status, managerComment: goal.q1?.managerComment || '' };
+  addAudit('Priya Sharma', 'Q1 achievement updated', `${goal.title}: ${actual}`);
+  toast('Check-in saved!', 'success');
+  renderCheckin();
+}
+
+// ============================================================
+// PAGES — MANAGER
+// ============================================================
+function approveGoal(id) {
+  const goal = STATE.goals.find(g => g.id === id);
+  goal.status = 'approved';
+  addAudit('Manager (Arjun Singh)', 'Goal approved', goal.title);
+  toast('Goal approved!', 'success');
+  navigate(currentPage);
+}
+
+function rejectGoal(id) {
+  const goal = STATE.goals.find(g => g.id === id);
+  goal.status = 'rejected';
+  addAudit('Manager (Arjun Singh)', 'Goal returned for rework', goal.title);
+  toast('Goal returned for rework', 'error');
+  navigate(currentPage);
+}
+
+function renderApprovals() {
+  const el = document.getElementById('main-content');
+  const pending = STATE.goals.filter(g => g.status === 'pending');
+  el.innerHTML = `
+    <div class="section-title">Goal Approvals</div>
+    <div class="section-sub">Review and approve team goals</div>
+    ${pending.length === 0 ? '<div class="alert alert-success">✓ All goals reviewed — no pending approvals.</div>' : ''}
+    ${pending.map(g => `
+      <div class="goal-item">
+        <div class="goal-item-header">
+          <div>
+            <div class="goal-item-title">${g.title}</div>
+            <div class="goal-item-meta">
+              <span class="meta-tag">👤 ${g.employeeName}</span>
+              <span class="meta-tag">📂 ${g.thrustArea}</span>
+              <span class="meta-tag">⚖️ ${g.weightage}%</span>
+              <span class="meta-tag">📏 ${g.uom.toUpperCase()}</span>
+              <span class="meta-tag">🎯 ${g.target}</span>
+            </div>
+          </div>
+          <div class="goal-actions">
+            <button class="btn btn-success btn-sm" onclick="approveGoal(${g.id})">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectGoal(${g.id})">✗ Return</button>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--muted)">${g.description}</div>
+        <div style="margin-top:12px">
+          <label style="font-size:12px">Inline Target Override (optional)</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input type="number" placeholder="New target" style="width:150px" id="override-${g.id}">
+            <button class="btn btn-secondary btn-sm" onclick="overrideTarget(${g.id})">Update Target</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}`;
+}
+
+function overrideTarget(id) {
+  const val = document.getElementById('override-' + id).value;
+  if (!val) return;
+  const goal = STATE.goals.find(g => g.id === id);
+  const old = goal.target;
+  goal.target = parseFloat(val);
+  addAudit('Manager (Arjun Singh)', `Target updated for ${goal.title}`, `${old} → ${val}`);
+  toast('Target updated', 'success');
+}
+
+function renderTeam() {
+  const el = document.getElementById('main-content');
+  el.innerHTML = `
+    <div class="section-title">Team Goals Overview</div>
+    <div class="section-sub">All team member goals at a glance</div>
+    ${['Priya Sharma', 'Rahul Verma'].map(name => {
+      const goals = STATE.goals.filter(g => g.employeeName === name);
+      const totalW = goals.reduce((s, g) => s + g.weightage, 0);
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👤 ${name}</div>
+            <span style="font-size:13px;color:var(--muted)">${goals.length} goals · ${totalW}% total weightage</span>
+          </div>
+          <table>
+            <thead><tr><th>Goal</th><th>Thrust Area</th><th>Target</th><th>Weight</th><th>Status</th><th>Q1 Score</th></tr></thead>
+            <tbody>
+              ${goals.map(g => `<tr>
+                <td>${g.title}</td><td>${g.thrustArea}</td><td>${g.target}</td>
+                <td>${g.weightage}%</td><td>${statusBadge(g.status)}</td>
+                <td>${computeScore(g) !== null ? computeScore(g) + '%' : '—'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }).join('')}`;
+}
+
+function renderManagerCheckin() {
+  const el = document.getElementById('main-content');
+  el.innerHTML = `
+    <div class="section-title">Q1 Check-ins</div>
+    <div class="section-sub">Review achievements and add feedback</div>
+    ${STATE.goals.filter(g => g.q1 && g.status === 'approved').map(g => `
+      <div class="checkin-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div>
+            <div style="font-weight:600">${g.title}</div>
+            <div style="font-size:12px;color:var(--muted)">${g.employeeName} · ${g.thrustArea}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:22px;font-weight:700;color:var(--accent)">${computeScore(g)}%</div>
+            ${statusBadge(g.q1.status)}
+          </div>
+        </div>
+        <div style="display:flex;gap:20px;font-size:13px;margin-bottom:12px">
+          <span>📌 Target: <strong>${g.target}</strong></span>
+          <span>✅ Actual: <strong>${g.q1.actual}</strong></span>
+          <span>📏 UoM: <strong>${g.uom.toUpperCase()}</strong></span>
+        </div>
+        <div class="form-group">
+          <label>Check-in Comment</label>
+          <textarea id="comment-${g.id}" placeholder="Add manager feedback...">${g.q1.managerComment || ''}</textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveComment(${g.id})">Save Comment</button>
+      </div>
+    `).join('')}`;
+}
+
+function saveComment(id) {
+  const goal = STATE.goals.find(g => g.id === id);
+  goal.q1.managerComment = document.getElementById('comment-' + id).value;
+  addAudit('Manager (Arjun Singh)', 'Check-in comment added', goal.title);
+  toast('Comment saved!', 'success');
+}
+
+// ============================================================
+// PAGES — ADMIN
+// ============================================================
+function renderAllGoals() {
+  const el = document.getElementById('main-content');
+  el.innerHTML = `
+    <div class="section-title">All Goals</div>
+    <div class="section-sub">Organization-wide goal registry</div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Employee</th><th>Goal Title</th><th>Thrust Area</th><th>UoM</th><th>Target</th><th>Weight</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${STATE.goals.map(g => `<tr>
+            <td>${g.employeeName}</td>
+            <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</td>
+            <td>${g.thrustArea}</td>
+            <td><code style="font-family:'DM Mono';font-size:11px">${g.uom.toUpperCase()}</code></td>
+            <td>${g.target}</td>
+            <td>${g.weightage}%</td>
+            <td>${statusBadge(g.status)}</td>
+            <td>${g.status === 'approved' ? `<button class="btn btn-danger btn-sm" onclick="adminUnlock(${g.id})">Unlock</button>` : '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminUnlock(id) {
+  const goal = STATE.goals.find(g => g.id === id);
+  goal.status = 'draft';
+  addAudit('Admin (HR Team)', 'Goal unlocked for editing', goal.title);
+  toast('Goal unlocked for editing', 'success');
+  renderAllGoals();
+}
+
+function renderReports() {
+  const el = document.getElementById('main-content');
+  const rows = STATE.goals.filter(g => g.q1);
+  el.innerHTML = `
+    <div class="section-title">Achievement Report</div>
+    <div class="section-sub">Planned vs Actual for Q1</div>
+    <div style="margin-bottom:16px"><button class="btn btn-secondary" onclick="exportCSV()">⬇ Export CSV</button></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Employee</th><th>Goal</th><th>Thrust Area</th><th>Target</th><th>Actual</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody>
+          ${STATE.goals.map(g => `<tr>
+            <td>${g.employeeName}</td>
+            <td>${g.title}</td>
+            <td>${g.thrustArea}</td>
+            <td>${g.target}</td>
+            <td>${g.q1?.actual ?? '—'}</td>
+            <td>${computeScore(g) !== null ? '<strong style="color:var(--accent)">' + computeScore(g) + '%</strong>' : '—'}</td>
+            <td>${g.q1 ? statusBadge(g.q1.status) : '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function exportCSV() {
+  const headers = ['Employee', 'Goal', 'Thrust Area', 'UoM', 'Target', 'Q1 Actual', 'Q1 Score', 'Status'];
+  const rows = STATE.goals.map(g => [
+    g.employeeName, `"${g.title}"`, g.thrustArea, g.uom, g.target,
+    g.q1?.actual ?? '', computeScore(g) !== null ? computeScore(g) + '%' : '',
+    g.q1?.status ?? g.status
+  ]);
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = 'AtomQuest_Q1_Report.csv';
+  a.click();
+  toast('CSV exported!', 'success');
+}
+
+function renderAudit() {
+  const el = document.getElementById('main-content');
+  el.innerHTML = `
+    <div class="section-title">Audit Log</div>
+    <div class="section-sub">All changes after goal lock date</div>
+    <div class="card">
+      ${STATE.auditLog.map(log => `
+        <div class="audit-row">
+          <div class="audit-dot"></div>
+          <div class="audit-content">
+            <div class="audit-time">${log.time}</div>
+            <div style="font-size:14px"><strong>${log.user}</strong> · ${log.action}</div>
+            <div style="font-size:12px;color:var(--muted)">${log.detail}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function renderSettings() {
+  const el = document.getElementById('main-content');
+  el.innerHTML = `
+    <div class="section-title">Cycle Settings</div>
+    <div class="section-sub">Configure goal cycles and escalation rules</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Current Cycle</div></div>
+        <div class="form-group"><label>Cycle Name</label><input value="FY 2025-26"></div>
+        <div class="form-group"><label>Active Phase</label>
+          <select>
+            <option>Phase 1 — Goal Setting</option>
+            <option selected>Q1 Check-in</option>
+            <option>Q2 Check-in</option>
+            <option>Q3 Check-in</option>
+            <option>Q4 / Annual</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Window Open Date</label><input type="date" value="2025-07-01"></div>
+        <button class="btn btn-primary" onclick="toast('Cycle settings saved!','success')">Save Settings</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Escalation Rules</div></div>
+        <div class="form-group"><label>Goal submission deadline (days from cycle open)</label><input type="number" value="14"></div>
+        <div class="form-group"><label>Manager approval deadline (days from submission)</label><input type="number" value="7"></div>
+        <div class="form-group"><label>Check-in completion deadline (days)</label><input type="number" value="30"></div>
+        <div class="form-group"><label>Shared Goals — Thrust Areas</label>
+          <select multiple style="height:100px">
+            ${STATE.thrustAreas.map(t => `<option>${t}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="toast('Escalation rules saved!','success')">Save Rules</button>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// GOAL MODAL (Add / Edit)
+// ============================================================
+function openAddGoalModal() {
+  editingGoalIndex = null;
+  document.getElementById('modal-title-text').textContent = 'Add New Goal';
+  document.getElementById('modal-body').innerHTML = goalForm();
+  document.getElementById('goal-modal').classList.add('open');
+}
+
+function openEditGoalModal(idx) {
+  editingGoalIndex = idx;
+  const myGoals = getMyGoals();
+  const g = myGoals[idx];
+  document.getElementById('modal-title-text').textContent = 'Edit Goal';
+  document.getElementById('modal-body').innerHTML = goalForm(g);
+  document.getElementById('goal-modal').classList.add('open');
+}
+
+function goalForm(g = {}) {
+  const remaining = 100 - getTotalWeightage(editingGoalIndex !== null ? STATE.goals.indexOf(getMyGoals()[editingGoalIndex]) : -1);
+  return `
+    <div id="form-error"></div>
+    <div class="form-group"><label>Thrust Area *</label>
+      <select id="f-thrust">
+        <option value="">Select thrust area</option>
+        ${STATE.thrustAreas.map(t => `<option ${g.thrustArea === t ? 'selected' : ''}>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>Goal Title *</label>
+      <input id="f-title" value="${g.title || ''}" placeholder="Clear, measurable goal title">
+    </div>
+    <div class="form-group"><label>Description</label>
+      <textarea id="f-desc">${g.description || ''}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Unit of Measurement *</label>
+        <select id="f-uom">
+          <option value="min" ${g.uom==='min'?'selected':''}>MIN — Higher is better (Revenue, CSAT)</option>
+          <option value="max" ${g.uom==='max'?'selected':''}>MAX — Lower is better (TAT, Cost)</option>
+          <option value="timeline" ${g.uom==='timeline'?'selected':''}>Timeline — Date based</option>
+          <option value="zero" ${g.uom==='zero'?'selected':''}>Zero — 0 = Success (Incidents)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Target *</label>
+        <input id="f-target" value="${g.target || ''}" placeholder="Numeric or date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Weightage (%) * — Remaining: <strong style="color:var(--accent)">${remaining}%</strong></label>
+      <input id="f-weight" type="number" min="10" max="${remaining}" value="${g.weightage || ''}" placeholder="Min 10%">
+    </div>
+    <div style="display:flex;gap:12px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Save Goal</button>
+    </div>`;
+}
+
+function saveGoal() {
+  const thrust = document.getElementById('f-thrust').value;
+  const title = document.getElementById('f-title').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const uom = document.getElementById('f-uom').value;
+  const target = document.getElementById('f-target').value;
+  const weight = parseInt(document.getElementById('f-weight').value);
+  const errEl = document.getElementById('form-error');
+
+  if (!thrust || !title || !target || !weight) {
+    errEl.innerHTML = '<div class="alert alert-error">Please fill all required fields.</div>'; return;
+  }
+  if (weight < 10) {
+    errEl.innerHTML = '<div class="alert alert-error">Minimum weightage is 10%.</div>'; return;
+  }
+
+  const myGoals = getMyGoals();
+  const usedW = myGoals.reduce((s, g, i) => i === editingGoalIndex ? s : s + g.weightage, 0);
+  if (usedW + weight > 100) {
+    errEl.innerHTML = `<div class="alert alert-error">Total weightage would exceed 100%. Available: ${100 - usedW}%</div>`; return;
+  }
+
+  if (editingGoalIndex !== null) {
+    const goalInState = STATE.goals.find(g => g === myGoals[editingGoalIndex]);
+    Object.assign(goalInState, { thrustArea: thrust, title, description: desc, uom, target, weightage: weight });
+    addAudit('Priya Sharma', 'Goal edited', title);
+    toast('Goal updated!', 'success');
+  } else {
+    STATE.goals.push({
+      id: Date.now(), employeeId: 'emp1', employeeName: 'Priya Sharma',
+      thrustArea: thrust, title, description: desc, uom, target, weightage: weight,
+      status: 'draft', q1: null, q2: null, q3: null, q4: null
+    });
+    addAudit('Priya Sharma', 'New goal created', title);
+    toast('Goal added!', 'success');
+  }
+  closeModal();
+  renderGoals();
+}
+
+function submitGoal(idx) {
+  const myGoals = getMyGoals();
+  const g = myGoals[idx];
+  const totalW = myGoals.reduce((s, g) => s + g.weightage, 0);
+  if (totalW !== 100) {
+    toast('Total weightage must equal 100% before submitting', 'error'); return;
+  }
+  g.status = 'pending';
+  addAudit('Priya Sharma', 'Goal submitted for approval', g.title);
+  toast('Goal submitted for manager approval!', 'success');
+  renderGoals();
+}
+
+function deleteGoal(idx) {
+  const myGoals = getMyGoals();
+  const g = myGoals[idx];
+  if (!confirm('Delete this goal?')) return;
+  STATE.goals.splice(STATE.goals.indexOf(g), 1);
+  addAudit('Priya Sharma', 'Goal deleted', g.title);
+  toast('Goal deleted', 'error');
+  renderGoals();
+}
+
+function closeModal() {
+  document.getElementById('goal-modal').classList.remove('open');
+}
+
+// Click outside modal to close
+document.getElementById('goal-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
